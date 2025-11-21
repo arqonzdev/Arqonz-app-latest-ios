@@ -1,0 +1,205 @@
+import React, { useState } from 'react';
+import { View, TextInput, TouchableOpacity, Text, StyleSheet, Alert, Image } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { StackScreenProps } from "@react-navigation/stack";
+import { requestOTP, verifyOTP } from '../api/api';
+import { useAuth } from '../context/AuthContext';
+import ProfessionalDashboard from './ProfessionalDashboard';
+import SupplierDashboard from './SupplierDashboard';
+
+// ✅ Define the navigation type
+type RootStackParamList = {
+  Login: undefined;
+  SignUp: undefined;
+  Dashboard: { user: any };
+  ProfessionalDashboard: { user: any };  // ✅ Added
+  SupplierDashboard: { user: any };  // ✅ Added
+};
+
+type Props = StackScreenProps<RootStackParamList, "Login">;
+
+
+
+const LoginScreen: React.FC<Props> = ({ navigation }) => {
+    const { login } = useAuth();
+    const [email, setEmail] = useState('');
+    const [isOtpSent, setIsOtpSent] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [otp, setOtp] = useState(''); // ✅ Added OTP state (it was missing)
+
+    const handleSendOTP = async () => {
+        setLoading(true);
+        const response = await requestOTP(email);
+        setLoading(false);
+
+        if (response.success) {
+            Alert.alert("Success", "OTP sent to your email.");
+            setIsOtpSent(true);
+        } else {
+            Alert.alert("Error", response.message);
+        }
+    };
+
+    const handleVerifyOTP = async () => {
+        setLoading(true);
+        const response = await verifyOTP(email, otp);
+        setLoading(false);
+
+        if (response.success) {
+          Alert.alert("Success", "Login Successful!");
+
+          const user = response.user;
+          await login(user); // Ensure user is stored
+  
+          // const { customerType } = response.user.customerType;
+          // const { customerType } = response.user;
+          const customerType = user.customerType; 
+  
+          if (customerType === "Professional") {
+              navigation.replace("ProfessionalDashboard", { user });
+
+            } else if (customerType === "Supplier") {
+                navigation.replace("SupplierDashboard", { user});
+            } else {
+                Alert.alert("Error", "Invalid customer type");
+            }
+        } else {
+            Alert.alert("Error", response.message);
+        }
+    };
+
+    return (
+    <View style={styles.container}>
+        {/* Logo */}
+        <Image source={require('../assets/logo.png')} style={styles.logo} />
+
+        <Text style={styles.title}>Login</Text>
+        <Text style={styles.subtitle}>Enter your email and password to log in</Text>
+
+        {/* Email Input */}
+        <View style={styles.inputContainer}>
+        <TextInput
+            style={styles.input}
+            placeholder="Enter your email"
+            placeholderTextColor="#555"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={email}
+            onChangeText={setEmail}
+        />
+        <TouchableOpacity style={styles.otpButton} onPress={handleSendOTP}>
+            <Text style={styles.otpText}>Send OTP</Text>
+        </TouchableOpacity>
+        </View>
+
+        {/* OTP Input (Added for verification) */}
+        {isOtpSent && (
+        <TextInput
+            style={styles.input}
+            placeholder="Enter OTP"
+            placeholderTextColor="#555"
+            keyboardType="number-pad"
+            value={otp}
+            onChangeText={setOtp}
+        />
+        )}
+
+        {/* Login Button */}
+        <TouchableOpacity style={styles.loginButton} onPress={handleVerifyOTP}>
+        <Text style={styles.loginButtonText}>Log In</Text>
+        </TouchableOpacity>
+
+        {/* Sign Up Link */}
+        <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
+        <Text style={styles.signUpText}>
+        Don't have an account? <Text style={styles.signUpLink}>Sign Up</Text>
+        </Text>
+        </TouchableOpacity>
+    </View>
+    );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#EAF6F5',
+    padding: 20,
+  },
+  logo: {
+    width: 60,
+    height: 60,
+    resizeMode: 'contain',
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#000',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#555',
+    marginBottom: 20,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    paddingHorizontal: 15,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: '#333',
+  },
+  otpButton: {
+    backgroundColor: '#fff',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderLeftWidth: 1,
+    borderColor: '#ddd',
+  },
+  otpText: {
+    color: '#000',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    paddingHorizontal: 15,
+    marginBottom: 20,
+  },
+  loginButton: {
+    backgroundColor: '#12A88F',
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  loginButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  signUpText: {
+    marginTop: 15,
+    color: '#555',
+  },
+  signUpLink: {
+    color: '#12A88F',
+    fontWeight: 'bold',
+  },
+});
+
+export default LoginScreen;

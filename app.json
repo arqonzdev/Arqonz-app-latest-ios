@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "arqonzApp",
-    "slug": "arqonzApp",
-    "version": "1.0.0",
+    "name": "Arqonz",
+    "slug": "Arqonz",
+    "version": "23.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
@@ -13,16 +13,44 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+      "supportsTablet": true,
+      "bundleIdentifier": "com.arqonz.arqonzapp",
+      "buildNumber": "23.0.0",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "This app needs access to your location to provide location-based services.",
+        "NSLocationAlwaysUsageDescription": "This app needs access to your location to provide location-based services.",
+        "NSCameraUsageDescription": "This app needs access to your camera to take photos for your projects and products.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to select images for your projects and products.",
+        "NSPhotoLibraryAddUsageDescription": "This app needs permission to save images to your photo library."
       }
     },
+    "android": {
+      "package": "com.arqonz.arqonzapp",
+      "versionCode": 23,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/logo.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "26fa65da-3d49-47ef-83cc-cbf0aa250dec"
+      }
+    },
+    "owner": "vijaygopal97",
+    "plugins": [
+      "expo-font"
+    ]
   }
 }

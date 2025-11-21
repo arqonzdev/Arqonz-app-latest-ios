@@ -1,0 +1,56 @@
+import React from 'react';
+import { View, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import CustomText from '../components/CustomText';
+
+const OnboardingScreen = ({ navigation }: any) => {
+  return (
+    <View style={styles.container}>
+      {/* Onboarding Image */}
+      <Image source={require('../assets/Onboarding.png')} style={styles.image} />
+
+      {/* Title */}
+      <CustomText style={styles.title}>Arqonz: Your go-to construction ecosystem.</CustomText>
+
+      {/* Next Button */}
+      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Home')}>
+        <CustomText style={styles.buttonText}>Next</CustomText>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+  },
+  image: {
+    width: 250, // Adjust based on actual image size
+    height: 250,
+    resizeMode: 'contain',
+    marginBottom: 30,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  button: {
+    backgroundColor: '#12A88F',
+    paddingVertical: 12,
+    paddingHorizontal: 40,
+    borderRadius: 10,
+    marginTop: 20,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+});
+
+export default OnboardingScreen;

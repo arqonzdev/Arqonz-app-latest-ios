@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <div id="razorpay-container" style="display: none;">
+        <h2>Processing Payment...</h2>
+    </div>
+
+    <script>
+        // Get parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+        const amount = urlParams.get('amount');
+        const key = urlParams.get('key');
+        const name = urlParams.get('name');
+        const description = urlParams.get('description');
+        const email = urlParams.get('email');
+        const contact = urlParams.get('contact');
+        const customerName = urlParams.get('customerName');
+
+        if (orderId && key) {
+            const options = {
+                "key": key,
+                "amount": amount,
+                "currency": "INR",
+                "name": name || "Arqonz Global Pvt. Ltd.",
+                "description": description || "Payment",
+                "order_id": orderId,
+                "handler": function(response) {
+                    // Send payment success data back to React Native
+                    window.ReactNativeWebView.postMessage(JSON.stringify({
+                        type: 'payment_success',
+                        payment_id: response.razorpay_payment_id,
+                        order_id: response.razorpay_order_id,
+                        signature: response.razorpay_signature
+                    }));
+                },
+                "prefill": {
+                    "name": customerName || "",
+                    "email": email || "",
+                    "contact": contact || "9000090000"
+                },
+                "theme": {
+                    "color": "#3399cc"
+                }
+            };
+
+            const rzp1 = new Razorpay(options);
+            rzp1.open();
+            
+            document.getElementById('razorpay-container').style.display = 'block';
+        } else {
+            document.body.innerHTML = '<h2 style="color: red; text-align: center; margin-top: 50px;">Error: Missing payment parameters</h2>';
+        }
+    </script>
+</body>
+</html>
